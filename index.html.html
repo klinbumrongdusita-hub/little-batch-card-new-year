@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>little batch. | A Little Surprise For You</title>
+    
+    <!-- Google Fonts: Noto Sans Thai & Mali for Thai, Fredoka, Playfair Display & Quicksand for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Mali:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        thai: ['"Noto Sans Thai"', 'sans-serif'],
+                        cute: ['Mali', 'cursive'],
+                        brand: ['Fredoka', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF7',
+                        'cream-dark': '#F7F1E3',
+                        'pastel-blue': '#E0F0FA',
+                        'box-blue': '#64B5F6',
+                        'box-blue-dark': '#42A5F5',
+                        'box-blue-shadow': '#2196F3',
+                        'ribbon-gold': '#FFD54F',
+                        'ribbon-gold-dark': '#FFB300',
+                        'cookie-brown': '#8D5A36',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Setup & Background */
+        body {
+            background: linear-gradient(160deg, #E3F2FD 0%, #FFFDF7 50%, #E1F5FE 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background Twinkling Stars */
+        .bg-star {
+            position: absolute;
+            background: #FFD54F;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle var(--duration, 3s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(0.7) rotate(0deg); }
+            50% { opacity: 0.9; transform: scale(1.1) rotate(18deg); }
+        }
+
+        /* Floating Star Dust */
+        .float-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 213, 79, 0.7);
+            animation: floatUp var(--duration, 8s) linear infinite;
+            animation-delay: var(--delay, 0s);
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(10vh) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Gift Box Animations */
+        .gift-wrapper {
+            perspective: 1000px;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        /* Stage 1: Gentle Shake / Anticipation */
+        @keyframes boxShake {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            15% { transform: translateY(-6px) rotate(-3deg); }
+            30% { transform: translateY(0) rotate(3deg); }
+            45% { transform: translateY(-8px) rotate(-2deg); }
+            60% { transform: translateY(0) rotate(2deg); }
+            75% { transform: translateY(-4px) rotate(-1deg); }
+            90% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .gift-shaking {
+            animation: boxShake 1.1s ease-in-out forwards;
+        }
+
+        /* Lid Opening */
+        .gift-lid {
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease 0.2s;
+            transform-origin: center bottom;
+        }
+
+        .is-open .gift-lid {
+            transform: translateY(-130px) rotate(-22deg) scale(0.95);
+            opacity: 0;
+        }
+
+        /* Box Base Sink/Scale when open */
+        .gift-base {
+            transition: transform 0.7s ease 0.1s, opacity 0.5s ease 0.3s;
+        }
+
+        .is-open .gift-base {
+            transform: translateY(50px) scale(0.8);
+            opacity: 0;
+        }
+
+        /* Burst Stars (Triggered via JS) */
+        .burst-star {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: burstFly var(--fly-duration, 1s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstFly {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s, 1)) rotate(var(--rot, 180deg));
+                opacity: 0;
+            }
+        }
+
+        /* Greeting Card Reveal */
+        .greeting-card {
+            opacity: 0;
+            transform: translateY(60px) scale(0.88);
+            pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Cookie & Cracker Pop-in & Gentle Bobbing */
+        .treat-pop {
+            opacity: 0;
+            transform: scale(0.3) translateY(30px) rotate(-15deg);
+            transition: all 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card-visible .treat-pop {
+            opacity: 1;
+            transform: scale(1) translateY(0) rotate(0deg);
+        }
+
+        .treat-float-left {
+            animation: gentleBobLeft 3.8s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        .treat-float-right {
+            animation: gentleBobRight 4.2s ease-in-out infinite;
+            animation-delay: 1.2s;
+        }
+
+        .treat-float-top {
+            animation: gentleBobTop 3.5s ease-in-out infinite;
+            animation-delay: 0.8s;
+        }
+
+        @keyframes gentleBobLeft {
+            0%, 100% { transform: translateY(0) rotate(-6deg); }
+            50% { transform: translateY(-6px) rotate(-2deg); }
+        }
+
+        @keyframes gentleBobRight {
+            0%, 100% { transform: translateY(0) rotate(8deg); }
+            50% { transform: translateY(-7px) rotate(12deg); }
+        }
+
+        @keyframes gentleBobTop {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(4deg); }
+        }
+
+        /* Soft Card Glow */
+        .card-shadow {
+            box-shadow: 
+                0 20px 40px -12px rgba(66, 165, 245, 0.18),
+                0 4px 12px rgba(255, 213, 79, 0.12),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+        }
+
+        /* Inner dashed border accent */
+        .inner-frame {
+            border: 1.5px dashed rgba(100, 181, 246, 0.45);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 relative font-thai text-slate-700 selection:bg-pastel-blue">
+
+    <!-- Background Stars & Floating Dust Container -->
+    <div id="star-background" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Main Interactive Stage -->
+    <main class="relative z-10 w-full max-w-md flex flex-col items-center justify-center min-h-[520px]">
+
+        <!-- 1. BLUE GIFT BOX STAGE -->
+        <div id="gift-stage" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div id="gift-box" class="gift-wrapper relative w-44 h-44 sm:w-48 sm:h-48 flex flex-col items-center justify-end cursor-pointer pointer-events-auto" onclick="replayAnimation()" title="กดเพื่อเปิดกล่องของขวัญ">
+                
+                <!-- Gift Box Lid -->
+                <div class="gift-lid relative z-20 w-full flex flex-col items-center">
+                    <!-- Ribbon Bow SVG -->
+                    <svg class="w-28 h-16 -mb-3 drop-shadow-md" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Left Loop -->
+                        <path d="M58 48C42 18 10 10 12 34C14 52 44 52 58 48Z" fill="#FFD54F" stroke="#F59E0B" stroke-width="2"/>
+                        <path d="M52 46C40 25 22 22 24 35C25 45 42 46 52 46Z" fill="#FFE082"/>
+                        <!-- Right Loop -->
+                        <path d="M62 48C78 18 110 10 108 34C106 52 76 52 62 48Z" fill="#FFD54F" stroke="#F59E0B" stroke-width="2"/>
+                        <path d="M68 46C80 25 98 22 96 35C95 45 78 46 68 46Z" fill="#FFE082"/>
+                        <!-- Ribbon Tails -->
+                        <path d="M55 50L38 68L48 64L56 54" fill="#FFB300"/>
+                        <path d="M65 50L82 68L72 64L64 54" fill="#FFB300"/>
+                        <!-- Center Knot -->
+                        <rect x="50" y="38" width="20" height="18" rx="6" fill="#FFCA28" stroke="#F59E0B" stroke-width="2"/>
+                    </svg>
+
+                    <!-- Lid Top Bar -->
+                    <div class="w-full h-11 bg-gradient-to-b from-blue-400 to-blue-500 rounded-xl shadow-md relative flex justify-center overflow-hidden border-b-2 border-blue-600/20">
+                        <!-- Vertical Gold Ribbon on Lid -->
+                        <div class="w-7 h-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 shadow-inner"></div>
+                        <!-- Highlight sheen -->
+                        <div class="absolute top-1 left-2 right-2 h-1.5 bg-white/30 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Gift Box Base -->
+                <div class="gift-base relative z-10 w-[88%] h-28 bg-gradient-to-b from-blue-300 to-blue-500 rounded-b-2xl shadow-xl flex justify-center overflow-hidden">
+                    <!-- Top shadow under lid -->
+                    <div class="absolute top-0 left-0 right-0 h-3 bg-blue-700/20"></div>
+                    <!-- Vertical Gold Ribbon -->
+                    <div class="w-7 h-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300"></div>
+                    <!-- Subtle decorative dots -->
+                    <div class="absolute bottom-3 left-3 w-2 h-2 rounded-full bg-white/35"></div>
+                    <div class="absolute bottom-6 left-7 w-1.5 h-1.5 rounded-full bg-white/25"></div>
+                    <div class="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-white/35"></div>
+                    <div class="absolute top-7 right-6 w-1.5 h-1.5 rounded-full bg-white/25"></div>
+                </div>
+
+                <!-- Soft Ground Shadow -->
+                <div class="gift-base w-40 h-4 bg-blue-900/10 rounded-full blur-sm mt-2"></div>
+            </div>
+
+            <!-- Subtle loading hint text -->
+            <p id="gift-hint" class="mt-6 text-sm text-blue-500/80 font-medium tracking-wide animate-pulse transition-opacity duration-500">
+                กำลังเปิดกล่องของขวัญ...
+            </p>
+        </div>
+
+        <!-- 2. GREETING CARD STAGE -->
+        <div id="greeting-card" class="greeting-card w-full bg-cream/95 backdrop-blur-sm rounded-[2rem] card-shadow p-3 sm:p-4 relative">
+            
+            <!-- Cute Floating SVG Cookies & Crackers Decorating the Card -->
+            <!-- Top Center Tiny Star Cookie -->
+            <div class="treat-pop absolute -top-7 left-1/2 -translate-x-1/2 z-20" style="transition-delay: 0.35s;">
+                <div class="treat-float-top">
+                    <svg class="w-12 h-12 drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 6L39.5 22.5L57.5 24.5L44 36.5L47.8 54.5L32 45.5L16.2 54.5L20 36.5L6.5 24.5L24.5 22.5L32 6Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M32 13L37.2 24.8L50 26.2L40.5 34.8L43.2 47.5L32 41L20.8 47.5L23.5 34.8L14 26.2L26.8 24.8L32 13Z" fill="#FEF3C7"/>
+                        <circle cx="28" cy="30" r="2" fill="#B45309"/>
+                        <circle cx="36" cy="30" r="2" fill="#B45309"/>
+                        <path d="M29 36C30.5 37.5 33.5 37.5 35 36" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Left Chocolate Chip Cookie -->
+            <div class="treat-pop absolute -left-4 sm:-left-6 top-16 z-20" style="transition-delay: 0.45s;">
+                <div class="treat-float-left">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Cookie Base -->
+                        <path d="M50 10C73 10 90 27 90 50C90 73 73 90 50 90C27 90 10 73 10 50C10 27 27 10 50 10Z" fill="#E6B07E" stroke="#B0733F" stroke-width="3"/>
+                        <!-- Soft Inner Texture -->
+                        <circle cx="50" cy="50" r="32" fill="#EDBE91"/>
+                        <!-- Chocolate Chips -->
+                        <ellipse cx="36" cy="35" rx="6" ry="5" transform="rotate(-15 36 35)" fill="#5C3A21"/>
+                        <circle cx="64" cy="32" r="5.5" fill="#4A2E19"/>
+                        <ellipse cx="52" cy="53" rx="6.5" ry="5.5" transform="rotate(20 52 53)" fill="#5C3A21"/>
+                        <circle cx="32" cy="64" r="5" fill="#4A2E19"/>
+                        <ellipse cx="68" cy="66" rx="6" ry="4.5" transform="rotate(-25 68 66)" fill="#5C3A21"/>
+                        <circle cx="48" cy="25" r="3.5" fill="#5C3A21"/>
+                        <circle cx="72" cy="48" r="3.5" fill="#4A2E19"/>
+                        <!-- Baked Crumbs/Highlights -->
+                        <circle cx="24" cy="48" r="2" fill="#C98D57"/>
+                        <circle cx="45" cy="74" r="2.2" fill="#C98D57"/>
+                        <circle cx="60" cy="42" r="1.8" fill="#C98D57"/>
+                        <circle cx="38" cy="50" r="1.5" fill="#FFF3E0" opacity="0.6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right Crispy Cracker / Biscuit -->
+            <div class="treat-pop absolute -right-4 sm:-right-6 bottom-16 z-20" style="transition-delay: 0.55s;">
+                <div class="treat-float-right">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Scalloped Cracker Shape -->
+                        <rect x="16" y="16" width="68" height="68" rx="14" fill="#F5CB7F" stroke="#C88D32" stroke-width="3"/>
+                        <!-- Crispy Golden Edge -->
+                        <rect x="22" y="22" width="56" height="56" rx="10" fill="#FADBA2"/>
+                        <!-- Cracker Perforation Holes (3x3 grid) -->
+                        <circle cx="36" cy="36" r="2.8" fill="#B57B27"/>
+                        <circle cx="50" cy="36" r="2.8" fill="#B57B27"/>
+                        <circle cx="64" cy="36" r="2.8" fill="#B57B27"/>
+                        <circle cx="36" cy="50" r="2.8" fill="#B57B27"/>
+                        <circle cx="50" cy="50" r="2.8" fill="#B57B27"/>
+                        <circle cx="64" cy="50" r="2.8" fill="#B57B27"/>
+                        <circle cx="36" cy="64" r="2.8" fill="#B57B27"/>
+                        <circle cx="50" cy="64" r="2.8" fill="#B57B27"/>
+                        <circle cx="64" cy="64" r="2.8" fill="#B57B27"/>
+                        <!-- Tiny Salt Crystals -->
+                        <rect x="42" y="28" width="3" height="3" rx="0.5" transform="rotate(20 42 28)" fill="#FFFFFF" opacity="0.8"/>
+                        <rect x="56" y="42" width="2.5" height="2.5" rx="0.5" transform="rotate(-15 56 42)" fill="#FFFFFF" opacity="0.8"/>
+                        <rect x="29" y="56" width="3" height="3" rx="0.5" transform="rotate(40 29 56)" fill="#FFFFFF" opacity="0.8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Inner Dashed Border Container -->
+            <div class="inner-frame rounded-[1.5rem] px-6 py-9 sm:px-8 sm:py-10 flex flex-col items-center text-center bg-gradient-to-b from-white/75 to-blue-50/35">
+                
+                <!-- Top Badge / Eyebrow -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pastel-blue/90 text-blue-600 text-[11px] sm:text-xs font-sans font-semibold tracking-wider mb-4 shadow-sm">
+                    <span class="text-amber-400">✦</span>
+                    <span class="uppercase">A LITTLE SURPRISE FOR YOU</span>
+                    <span class="text-amber-400">✦</span>
+                </div>
+
+                <!-- Brand Logo / Title -->
+                <h1 class="font-brand text-3xl sm:text-4xl text-blue-500 font-semibold tracking-tight leading-tight mb-1">
+                    little batch<span class="text-amber-400">.</span>
+                </h1>
+
+                <!-- Subtle Subtitle / Thai Greeting Title -->
+                <p class="font-cute text-sm sm:text-base text-cookie-brown/80 font-medium mb-3">
+                    สุขสันต์วันปีใหม่นะคะ ✨
+                </p>
+
+                <!-- Subtle Divider -->
+                <div class="flex items-center justify-center gap-2 w-28 my-1.5">
+                    <div class="h-px flex-1 bg-amber-300/70"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-blue-300"></div>
+                    <div class="h-px flex-1 bg-amber-300/70"></div>
+                </div>
+
+                <!-- Thai Greeting Message -->
+                <p class="font-thai text-[14.5px] sm:text-[15.5px] text-slate-700 leading-[1.85] mt-3.5 mb-4 font-normal">
+                    ขอให้ปีใหม่นี้เต็มไปด้วยความสุขเล็ก ๆ ในทุกวัน<br>
+                    มีรอยยิ้ม เรื่องราวดี ๆ และช่วงเวลาที่แสนพิเศษ<br>
+                    ขอบคุณที่ให้ <span class="font-brand font-medium text-blue-500">little batch</span> เป็นส่วนหนึ่งของวันดี ๆ นะคะ <span class="text-blue-400">♡</span>
+                </p>
+
+                <!-- English Greeting Message -->
+                <p class="font-sans text-xs sm:text-[13px] text-blue-500/90 leading-relaxed font-medium max-w-[280px] mb-5">
+                    “Wishing you a New Year filled with little joys, warm smiles, and sweet moments every day.”
+                </p>
+
+                <!-- Mini Treat Icon Row -->
+                <div class="flex items-center justify-center gap-4 mb-4">
+                    <!-- Mini Cookie -->
+                    <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="24" fill="#E6B07E" stroke="#B0733F" stroke-width="2.5"/>
+                        <circle cx="24" cy="24" r="3.5" fill="#5C3A21"/>
+                        <circle cx="40" cy="26" r="3" fill="#4A2E19"/>
+                        <circle cx="31" cy="38" r="3.5" fill="#5C3A21"/>
+                        <circle cx="22" cy="40" r="2.5" fill="#4A2E19"/>
+                        <circle cx="42" cy="41" r="2.8" fill="#5C3A21"/>
+                    </svg>
+                    <span class="text-amber-400 text-lg">★</span>
+                    <!-- Mini Cracker -->
+                    <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                        <rect x="10" y="10" width="44" height="44" rx="8" fill="#F5CB7F" stroke="#C88D32" stroke-width="2.5"/>
+                        <circle cx="23" cy="23" r="2" fill="#B57B27"/>
+                        <circle cx="41" cy="23" r="2" fill="#B57B27"/>
+                        <circle cx="32" cy="32" r="2" fill="#B57B27"/>
+                        <circle cx="23" cy="41" r="2" fill="#B57B27"/>
+                        <circle cx="41" cy="41" r="2" fill="#B57B27"/>
+                    </svg>
+                </div>
+
+                <!-- Signature -->
+                <p class="font-serif italic text-base sm:text-lg text-cookie-brown font-medium mb-1">
+                    With love, little batch. <span class="text-blue-400 not-italic">♡</span>
+                </p>
+
+                <!-- Brand Tagline -->
+                <p class="font-sans text-[10px] sm:text-[11px] text-amber-600/80 font-semibold tracking-[0.2em] uppercase mb-6">
+                    SMALL COOKIES, BIG MOMENTS.
+                </p>
+
+                <!-- Replay Button -->
+                <button 
+                    onclick="replayAnimation()" 
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-pastel-blue hover:bg-blue-200/80 active:scale-95 text-blue-600 text-xs sm:text-sm font-medium transition-all duration-200 shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>เปิดอีกครั้ง / Open Again</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="relative z-10 mt-4 text-center">
+        <p class="text-[11px] text-blue-400/80 font-sans tracking-wide">
+            Made with warmth & sweet wishes
+        </p>
+    </footer>
+
+    <script>
+        /**
+         * Generate ambient twinkling stars and floating gold dust in the background
+         */
+        function createBackgroundStars() {
+            const container = document.getElementById('star-background');
+            container.innerHTML = '';
+
+            // 18 Twinkling Star Shapes
+            for (let i = 0; i < 18; i++) {
+                const star = document.createElement('div');
+                star.className = 'bg-star';
+                const size = Math.random() * 12 + 6; // 6px to 18px
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 96}%`;
+                star.style.top = `${Math.random() * 96}%`;
+                star.style.setProperty('--duration', `${Math.random() * 2.5 + 2.5}s`);
+                star.style.setProperty('--delay', `${Math.random() * 3}s`);
+                container.appendChild(star);
+            }
+
+            // 14 Soft Floating Golden Dots
+            for (let i = 0; i < 14; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'float-dot';
+                const size = Math.random() * 5 + 3;
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${Math.random() * 100}%`;
+                dot.style.bottom = `-${Math.random() * 10}%`;
+                dot.style.setProperty('--duration', `${Math.random() * 6 + 7}s`);
+                dot.style.setProperty('--delay', `${Math.random() * 5}s`);
+                container.appendChild(dot);
+            }
+        }
+
+        /**
+         * Create a celebratory burst of tiny stars from the center of the gift box
+         */
+        function triggerStarBurst() {
+            const colors = ['#FFD54F', '#FFE082', '#64B5F6', '#90CAF9', '#F59E0B', '#FFFFFF'];
+            const count = 28;
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'burst-star';
+                
+                // Alternate between star icon and small diamond/circle
+                const isStar = i % 3 !== 0;
+                const size = Math.random() * 14 + 8;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                if (isStar) {
+                    star.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+                } else {
+                    star.style.width = `${size * 0.6}px`;
+                    star.style.height = `${size * 0.6}px`;
+                    star.style.backgroundColor = color;
+                    star.style.borderRadius = '50%';
+                }
+
+                // Calculate radial burst direction
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.3 - 0.15);
+                const distance = Math.random() * 160 + 90;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 30; // Slight upward bias
+
+                star.style.left = `${centerX}px`;
+                star.style.top = `${centerY}px`;
+                star.style.setProperty('--tx', `${tx}px`);
+                star.style.setProperty('--ty', `${ty}px`);
+                star.style.setProperty('--s', (Math.random() * 0.7 + 0.6).toFixed(2));
+                star.style.setProperty('--rot', `${Math.random() * 360 - 180}deg`);
+                star.style.setProperty('--fly-duration', `${(Math.random() * 0.5 + 0.85).toFixed(2)}s`);
+
+                document.body.appendChild(star);
+
+                // Cleanup DOM node after animation finishes
+                setTimeout(() => {
+                    star.remove();
+                }, 1500);
+            }
+        }
+
+        let timers = [];
+
+        function clearAllTimers() {
+            timers.forEach(t => clearTimeout(t));
+            timers = [];
+        }
+
+        /**
+         * Main sequence: Show box -> Shake -> Open Lid + Burst Stars -> Reveal Card
+         */
+        function playOpeningSequence() {
+            clearAllTimers();
+
+            const giftBox = document.getElementById('gift-box');
+            const giftHint = document.getElementById('gift-hint');
+            const card = document.getElementById('greeting-card');
+
+            // Reset states
+            giftBox.classList.remove('gift-shaking', 'is-open');
+            card.classList.remove('card-visible');
+            giftHint.style.opacity = '1';
+
+            // Force browser reflow so animations restart cleanly
+            void giftBox.offsetWidth;
+
+            // Step 1: Gentle shake right after load (300ms)
+            timers.push(setTimeout(() => {
+                giftBox.classList.add('gift-shaking');
+            }, 250));
+
+            // Step 2: Automatically pop open the lid (~1.4s after load) & burst stars
+            timers.push(setTimeout(() => {
+                giftBox.classList.add('is-open');
+                giftHint.style.opacity = '0';
+                triggerStarBurst();
+            }, 1400));
+
+            // Step 3: Reveal the greeting card with cookies & crackers popping up
+            timers.push(setTimeout(() => {
+                card.classList.add('card-visible');
+            }, 1650));
+        }
+
+        function replayAnimation() {
+            playOpeningSequence();
+        }
+
+        // Start automatically when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            createBackgroundStars();
+            playOpeningSequence();
+        });
+    </script>
+</body>
+</html>
